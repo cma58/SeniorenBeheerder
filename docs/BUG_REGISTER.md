@@ -11,5 +11,5 @@
 | ADM-07 | P1 | Inkomende sms-delen werden onafhankelijk verwerkt. Lange uitgaande sms en Android 23–30 hadden geen passende fallback. | Multipart en API-fallback toegevoegd. Provider- en multi-SIM-tests open. |
 | ADM-08 | P1 | Beheerder gaat soms uit van een geslaagde opdracht na lokale verzending. Geen duurzame correlatie of antwoordopvang zonder UI. | Afleverbevestiging, wachttijd, verzoekcorrelatie en achtergrondherstel open. |
 | ADM-09 | P1 | Voorraad en medicijnnaam met spaties, timeoutlabels en agenda-/wekkerlijst delen ongelijke aannames. | In canoniek contract en toestelmatrix opnemen. |
-| ADM-10 | P1 | Brede historische rechten, back-up van ingesteld nummer en onbevestigde privacyclaims. | Beheervoorkeur uitgesloten van cloud- en toesteloverdracht. UI vraagt alleen sms-rechten. Overige manifestrechten en privacyteksten bij verdere toestelvalidatie toetsen. |
+| ADM-10 | P1 | Brede historische rechten, back-up van ingesteld nummer en onbevestigde privacyclaims. | Beheervoorkeur uitgesloten van cloud- en toesteloverdracht. UI vraagt alleen sms-rechten. De privacytekst beschrijft sms en kaarttegels. Overige manifestrechten bij fysieke toestellen toetsen. |
 | ADM-11 | P2 | Releasebeschrijving claimt 35+ volledig werkende commando's en README noemt 1.1. | 32 unieke UI-commandonamen, buildversie 1.0. In README gecorrigeerd. |
