@@ -17,6 +17,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        manifestPlaceholders["beheerderAppLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,9 +46,10 @@ android {
             )
         }
         debug {
-            if (file("../keystore/release.keystore").exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["beheerderAppLabel"] = "@string/app_name_debug"
+            resValue("string", "app_name_debug", "Senioren Beheerder (test)")
         }
     }
     compileOptions {
@@ -56,6 +58,7 @@ android {
     }
     buildFeatures {
         compose = true
+        resValues = true
     }
 }
 
@@ -78,4 +81,14 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+tasks.withType<Test>().configureEach {
+    val fixturePath = providers.gradleProperty("ecosystemReplyFixtures").orNull
+    if (fixturePath == null) {
+        filter.excludeTestsMatching("*.SharedLegacyContractTest")
+    } else {
+        val fixtures = rootProject.file(fixturePath)
+        inputs.file(fixtures)
+        systemProperty("ecosystemReplyFixtures", fixtures.absolutePath)
+    }
 }

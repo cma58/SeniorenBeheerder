@@ -6,16 +6,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import org.osmdroid.config.Configuration
+import com.example.seniorenbeheerder.sms.SmsReceiver
 import com.example.seniorenbeheerder.ui.DashboardScreen
 import com.example.seniorenbeheerder.ui.SafetyScreen
 import com.example.seniorenbeheerder.ui.SettingsScreen
@@ -65,7 +63,6 @@ import com.example.seniorenbeheerder.ui.theme.SeniorenBeheerderTheme
 class MainActivity : ComponentActivity() {
     private lateinit var viewModel: SeniorenViewModel
 
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         viewModel = SeniorenViewModel(this)
@@ -94,16 +91,7 @@ fun SetupHandler(viewModel: SeniorenViewModel) {
     var showPhoneSetupDialog by remember { mutableStateOf(false) }
 
     val requiredPermissions = remember {
-        mutableListOf(
-            Manifest.permission.SEND_SMS,
-            Manifest.permission.RECEIVE_SMS,
-            Manifest.permission.READ_SMS,
-            Manifest.permission.READ_PHONE_STATE
-        ).apply {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
+        listOf(Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS)
     }
 
     val launcher = rememberLauncherForActivityResult(
@@ -144,9 +132,9 @@ fun SetupHandler(viewModel: SeniorenViewModel) {
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("1. Gegevens: Wij verzamelen GEEN gegevens op externe servers. Alle data (telefoonnummers, locaties) blijft lokaal op uw toestel.")
-                    Text("2. SMS: De app gebruikt SMS om commando's te sturen. Er kunnen kosten verbonden zijn aan het verzenden van SMS-berichten via uw provider.")
-                    Text("3. Locatie: Locatiegegevens worden alleen opgevraagd wanneer u daarom vraagt en worden direct op uw kaart getoond via Osmdroid (privacy-vriendelijk).")
+                    Text("1. Gegevens: Uw ingevulde nummer staat lokaal op uw toestel. Zorggegevens kunnen via gewone sms worden uitgewisseld.")
+                    Text("2. SMS: De app gebruikt gewone sms via uw provider. Uw provider kan kosten aanrekenen.")
+                    Text("3. Locatie: Een locatieantwoord of SOS-bericht kan een positie op de kaart tonen. De OpenStreetMap-kaartprovider ontvangt tegelverzoeken voor het getoonde gebied.")
                     Text("4. Rechten: U kunt uw gegevens op elk moment wissen door de app-gegevens te wissen in de instellingen.")
                 }
             },
@@ -221,17 +209,12 @@ fun SmsListener(viewModel: SeniorenViewModel) {
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                Log.d("MainActivity", "Received SMS_UPDATED broadcast")
-                val body = intent?.getStringExtra("body") ?: ""
+                val body = intent?.getStringExtra(SmsReceiver.BODY) ?: return
                 viewModel.handleIncomingSms(body)
             }
         }
-        val filter = IntentFilter("com.example.seniorenbeheerder.SMS_UPDATED")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
-        } else {
-            context.registerReceiver(receiver, filter)
-        }
+        val filter = IntentFilter(SmsReceiver.replyAction(context))
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         onDispose {
             context.unregisterReceiver(receiver)
         }

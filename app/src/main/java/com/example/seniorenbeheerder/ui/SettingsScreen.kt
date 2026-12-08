@@ -92,19 +92,19 @@ fun SettingsContent(
                 ToggleRow(
                     label = "Wi-Fi",
                     checked = state.isWifiEnabled,
-                    onCheckedChange = { onSendCommand("#WIFI ${if (it) "ON" else "OFF"}") }
+                    onCheckedChange = { onSendCommand("#WIFI ${if (it) "AAN" else "UIT"}") }
                 )
                 HorizontalDivider()
                 ToggleRow(
                     label = "Bluetooth",
                     checked = state.isBluetoothEnabled,
-                    onCheckedChange = { onSendCommand("#BT ${if (it) "ON" else "OFF"}") }
+                    onCheckedChange = { onSendCommand("#BT ${if (it) "AAN" else "UIT"}") }
                 )
                 HorizontalDivider()
                 ToggleRow(
                     label = "Stille Modus",
                     checked = state.isSilentMode,
-                    onCheckedChange = { onSendCommand("#STIL ${if (it) "ON" else "OFF"}") }
+                    onCheckedChange = { onSendCommand("#STIL ${if (it) "AAN" else "UIT"}") }
                 )
             }
         }
